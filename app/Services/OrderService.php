@@ -1142,7 +1142,8 @@ class OrderService
 
             $orderItemsStatuses = $this->getOrderItemsStatuses($orderItem->order_id);
 
-            $result = ($userType === 'seller')
+            //$result = ($userType === 'seller')
+            $result = in_array($userType, ['seller', 'admin'])
                 ? $this->handleSellerFlow($orderItem, $newStatus, $oldStatus, $userId, $orderItemsStatuses)
                 : $this->handleDeliveryBoyFlow(orderItem: $orderItem, orderItemsStatuses: $orderItemsStatuses, userId: $userId);
 

@@ -433,7 +433,15 @@ class OrderController extends Controller
                     );
                 }
 
-                $this->authorize('updateStatus', $orderItem);
+                //$this->authorize('updateStatus', $orderItem);
+
+                if (!$this->hasPermission(\App\Enums\AdminPermissionEnum::ORDER_UPDATE_STATUS()) && !$this->hasPermission(\App\Enums\AdminPermissionEnum::ORDER_EDIT())) {
+                    return ApiResponseType::sendJsonResponse(
+                        success: false,
+                        message: __('messages.unauthorized_action'),
+                        data: []
+                    );
+                }
 
                 $result = $this->orderService->updateOrderStatusByAdmin($id, $status);
                 if (!$result['success']) {
