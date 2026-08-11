@@ -36,6 +36,7 @@ use ArchTech\Enums\Values;
  * @method static STORE_BANNER()
  * @method static ITEM_RETURN_IMAGES()
  * @method static ORDER_ITEM_ATTACHMENTS()
+ * @method static MESSAGE_ATTACHMENT()
  * @method static SWATCHE_IMAGE()
  * @method static APP_NOTIFICATION_IMAGE()
  */
@@ -78,6 +79,8 @@ enum SpatieMediaCollectionName: string
 
     // Order item attachments (e.g., prescriptions or required documents)
     case ORDER_ITEM_ATTACHMENTS = 'order_item_attachments';
+
+    case MESSAGE_ATTACHMENT = 'message_attachment';
 
     case SWATCHE_IMAGE = 'swatche_image';
 

@@ -39,6 +39,7 @@ return [
         'credentials' => [
             'file' => storage_path('app/firebase/firebase-adminsdk-pymed-ebec6e8b34.json'),
         ],
+         'database_url' => env('FIREBASE_DATABASE_URL'),
     ],
 
 

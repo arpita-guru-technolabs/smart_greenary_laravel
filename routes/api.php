@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\User\UserNotificationApiController;
 use App\Http\Controllers\Api\User\WalletApiController;
 use App\Http\Controllers\Api\User\WishlistApiController;
 use App\Http\Controllers\Api\User\ReferralApiController;
+use App\Http\Controllers\Api\User\ChatApiController;
 
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
@@ -151,6 +152,13 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/items/{orderItemId}/return-cancel', [OrderApiController::class, 'cancelReturnRequest']);
             // Reorder: add all items from a past order back to cart
             Route::post('/{orderId}/reorder', [OrderApiController::class, 'reorder']);
+        });
+
+        // Chat routes
+        Route::prefix('messages')->name('messages.')->group(function () {
+                Route::get('/', [ChatApiController::class, 'index']);
+                Route::post('/', [ChatApiController::class, 'store']);
+                Route::post('/mark-read', [ChatApiController::class, 'markRead']);
         });
 
         // Order transaction routes
