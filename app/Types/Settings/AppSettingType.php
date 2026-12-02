@@ -16,6 +16,8 @@ class AppSettingType implements SettingInterface
     public string $sellerAppstoreLink = '';
     public string $sellerPlaystoreLink = '';
     public string $sellerAppScheme = '';
+    public string $sellerAndroidMapKey = '';
+    public string $sellerIosMapKey = '';
     public string $riderAppstoreLink = '';
     public string $riderPlaystoreLink = '';
     protected static function getValidationRules(): array
@@ -29,6 +31,8 @@ class AppSettingType implements SettingInterface
             'sellerAppstoreLink' => 'nullable|url',
             'sellerPlaystoreLink' => 'nullable|url',
             'sellerAppScheme' => ['nullable', 'regex:/^\S+$/'],
+            'sellerAndroidMapKey' => 'nullable|string|max:255',
+            'sellerIosMapKey' => 'nullable|string|max:255',
             'riderAppstoreLink' => 'nullable|url',
             'riderPlaystoreLink' => 'nullable|url',
         ];

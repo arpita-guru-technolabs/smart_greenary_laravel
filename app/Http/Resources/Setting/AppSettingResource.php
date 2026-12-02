@@ -25,6 +25,8 @@ class AppSettingResource extends JsonResource
                 'sellerAppstoreLink' => $this->value['sellerAppstoreLink'] ?? '',
                 'sellerPlaystoreLink' => $this->value['sellerPlaystoreLink'] ?? '',
                 'sellerAppScheme' => $this->value['sellerAppScheme'] ?? '',
+                'sellerAndroidMapKey' => $this->value['sellerAndroidMapKey'] ?? '',
+                'sellerIosMapKey' => $this->value['sellerIosMapKey'] ?? '',
                 'riderAppstoreLink' => $this->value['riderAppstoreLink'] ?? '',
                 'riderPlaystoreLink' => $this->value['riderPlaystoreLink'] ?? '',
             ]

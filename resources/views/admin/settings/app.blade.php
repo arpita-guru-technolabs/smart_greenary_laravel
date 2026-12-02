@@ -105,6 +105,18 @@
                                                    placeholder="{{ __('labels.app_scheme_placeholder') }}"
                                                    value="{{ $settings['sellerAppScheme'] ?? '' }}"/>
                                         </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">{{ __('labels.android_map_key') }}</label>
+                                            <input type="text" class="form-control" name="sellerAndroidMapKey"
+                                                   placeholder="{{ __('labels.android_map_key_placeholder') }}"
+                                                   value="{{ $settings['sellerAndroidMapKey'] ?? '' }}"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">{{ __('labels.ios_map_key') }}</label>
+                                            <input type="text" class="form-control" name="sellerIosMapKey"
+                                                   placeholder="{{ __('labels.ios_map_key_placeholder') }}"
+                                                   value="{{ $settings['sellerIosMapKey'] ?? '' }}"/>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="card mb-4" id="pills-rider">
