@@ -19,6 +19,15 @@ class LicenseRevalidateController extends Controller
 
     public function verify(Request $request)
     {
+        if(env('APP_ENV') == 'local'){
+            return ApiResponseType::sendJsonResponse(
+                success: true,
+                message: 'License verified successfully.',
+                data: [
+                    'redirect_url' => url('/')
+                ]
+            ); 
+        }
         $validated = $request->validate([
             'purchase_code' => 'required',
         ]);

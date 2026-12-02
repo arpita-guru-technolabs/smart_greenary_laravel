@@ -68,6 +68,18 @@
                                                    placeholder="{{ __('labels.app_scheme_placeholder') }}"
                                                    value="{{ $settings['customerAppScheme'] ?? '' }}"/>
                                         </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">{{ __('labels.android_map_key') }}</label>
+                                            <input type="text" class="form-control" name="customerAndroidMapKey"
+                                                   placeholder="{{ __('labels.android_map_key_placeholder') }}"
+                                                   value="{{ $settings['customerAndroidMapKey'] ?? '' }}"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">{{ __('labels.ios_map_key') }}</label>
+                                            <input type="text" class="form-control" name="customerIosMapKey"
+                                                   placeholder="{{ __('labels.ios_map_key_placeholder') }}"
+                                                   value="{{ $settings['customerIosMapKey'] ?? '' }}"/>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="card mb-4" id="pills-seller">

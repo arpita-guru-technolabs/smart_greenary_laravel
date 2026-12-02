@@ -180,6 +180,10 @@ return [
     'playstore_link_placeholder' => 'Ingrese enlace Play Store',
     'app_scheme' => 'Esquema de App',
     'app_scheme_placeholder' => 'Ingrese esquema de app (ej., myapp://)',
+    'android_map_key' => 'Clave de Mapa Android',
+    'android_map_key_placeholder' => 'Ingrese clave de mapa Android',
+    'ios_map_key' => 'Clave de Mapa iOS',
+    'ios_map_key_placeholder' => 'Ingrese clave de mapa iOS',
     'app_domain_name' => 'Nombre de Dominio de App',
     'app_domain_name_placeholder' => 'Ingrese nombre de dominio de app',
     // storage Settings Labels

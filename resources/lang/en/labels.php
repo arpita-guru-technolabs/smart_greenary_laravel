@@ -216,6 +216,10 @@ return [
     'playstore_link_placeholder' => 'Enter Play Store link',
     'app_scheme' => 'App Scheme',
     'app_scheme_placeholder' => 'Enter app scheme (e.g., myapp://)',
+    'android_map_key' => 'Android Map Key',
+    'android_map_key_placeholder' => 'Enter Android map key',
+    'ios_map_key' => 'iOS Map Key',
+    'ios_map_key_placeholder' => 'Enter iOS map key',
     'app_domain_name' => 'App Domain Name',
     'app_domain_name_placeholder' => 'Enter app domain name',
     // storage Settings Labels
