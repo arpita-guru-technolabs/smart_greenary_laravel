@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initializeFilePond('siteFooterLogo');
         initializeFilePond('banner_image');
         initializeFilePond('favicon', ['image/png','image/webp']);
-        initializeFilePond('logo');
+        initializeFilePond('logo', ['image/*', '.jfif']);
         initializeFilePond('store_logo');
         initializeFilePond('store_banner');
         initializeFilePond('adminSignature')
