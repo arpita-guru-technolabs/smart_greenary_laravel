@@ -43,7 +43,7 @@ document.addEventListener('show.bs.modal', function (event) {
                             const pond = FilePond.find(brandUpload);
                             if (pond) {
                                 pond.removeFiles();
-                                pond.addFile(data.logo);
+                                pond.addFile(decodeURI(data.logo));
                             }
                         }
                     }
