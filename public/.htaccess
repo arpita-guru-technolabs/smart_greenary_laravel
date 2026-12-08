@@ -1,3 +1,8 @@
+<IfModule mod_mime.c>
+    # Serve .jfif uploads as JPEG so browsers and FilePond recognise them as images
+    AddType image/jpeg .jfif
+</IfModule>
+
 <IfModule mod_rewrite.c>
 <FilesMatch "\.(jpg|jpeg|png|gif|svg|webp)$">
         Header set Access-Control-Allow-Origin "*"
