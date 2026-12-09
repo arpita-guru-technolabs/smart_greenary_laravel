@@ -305,10 +305,15 @@ function init(panel) {
             snap.docs.forEach(d => msgMap.set(d.id, d));
             hasOlder = snap.size === PAGE;
             rebuildMessages();
+            loadingOlder = false;
             renderMessages();
             // Keep the reader's position: new content was added above.
             messagesEl.scrollTop = messagesEl.scrollHeight - previousHeight;
         } catch (e) {
+            if (mySession === session) {
+                loadingOlder = false;
+                renderMessages();
+            }
             showStatus('Could not load older messages: ' + e.message);
         } finally {
             if (mySession === session) loadingOlder = false;
