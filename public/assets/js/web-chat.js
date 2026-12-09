@@ -3,7 +3,8 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {
-    getFirestore, collection, doc, addDoc, setDoc, query, orderBy, onSnapshot, serverTimestamp
+    getFirestore, collection, doc, addDoc, setDoc, query, orderBy, onSnapshot, serverTimestamp,
+    getDocs, limit, startAfter
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
 
@@ -45,6 +46,13 @@ function init(panel) {
     let messages = [];
     let pending = [];         // { file, name, size, isImage, url }
     let sending = false;
+    const PAGE = 3;          // messages per page (latest first, older on scroll up)
+    let msgMap = new Map();   // id -> message snapshot, for the open chat
+    let msgCollection = null; // collection ref of the open chat
+    let hasOlder = true;
+    let loadingOlder = false;
+    let firstSnapshot = true;
+    let session = 0;          // changes when another chat is opened (ignores stale loads)
     let chatList = [];        // inbox: all chats, newest first
     let activeChatId = null;  // inbox: highlighted chat
 
@@ -181,7 +189,9 @@ function init(panel) {
         return row;
     }
 
-    function renderMessages() {
+    function renderMessages(opts) {
+        opts = opts || {};
+        const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
         messagesEl.innerHTML = '';
         if (messages.length) {
             const day = document.createElement('div');
@@ -190,7 +200,7 @@ function init(panel) {
             messagesEl.appendChild(day);
         }
         messages.forEach(m => messagesEl.appendChild(messageRow(m)));
-        messagesEl.scrollTop = messagesEl.scrollHeight;
+        if (opts.forceBottom || nearBottom) messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
     function renderPreview() {
@@ -235,16 +245,79 @@ function init(panel) {
 
     // ---------- chat data ----------
 
+    function messageMillis(snap) {
+        const t = snap.data().createdAt;
+        return t && t.toMillis ? t.toMillis() : Number.MAX_SAFE_INTEGER; // unsent/pending writes go last
+    }
+
+    function rebuildMessages() {
+        messages = Array.from(msgMap.values())
+            .sort((a, b) => messageMillis(a) - messageMillis(b))
+            .map(d => d.data());
+    }
+
+    function oldestSnapshot() {
+        let oldest = null;
+        msgMap.forEach(snap => {
+            if (!oldest || messageMillis(snap) < messageMillis(oldest)) oldest = snap;
+        });
+        return oldest;
+    }
+
+    // Live listener on the newest PAGE messages only.
     function subscribe(chatId) {
         if (unsubscribe) unsubscribe();
+        const mySession = ++session;
+        msgMap = new Map();
+        msgCollection = collection(fb.db, 'chats', chatId, 'messages');
+        hasOlder = true;
+        loadingOlder = false;
+        firstSnapshot = true;
         messages = [];
-        renderMessages();
-        const q = query(collection(fb.db, 'chats', chatId, 'messages'), orderBy('createdAt'));
+        renderMessages({ forceBottom: true });
+
+        const q = query(msgCollection, orderBy('createdAt', 'desc'), limit(PAGE));
         unsubscribe = onSnapshot(q, snap => {
-            messages = snap.docs.map(d => d.data());
+            if (mySession !== session) return;
+            snap.docChanges().forEach(ch => {
+                if (ch.type !== 'removed') msgMap.set(ch.doc.id, ch.doc);
+            });
+            if (firstSnapshot) {
+                hasOlder = snap.size === PAGE;
+                firstSnapshot = false;
+            }
+            rebuildMessages();
             renderMessages();
         }, err => showStatus('Chat error: ' + err.message));
     }
+
+    // Loads the next PAGE older messages when the user scrolls to the top.
+    async function loadOlder() {
+        if (!hasOlder || loadingOlder || !msgCollection) return;
+        const oldest = oldestSnapshot();
+        if (!oldest) return;
+        const mySession = session;
+        loadingOlder = true;
+        const previousHeight = messagesEl.scrollHeight;
+        try {
+            const snap = await getDocs(query(msgCollection, orderBy('createdAt', 'desc'), startAfter(oldest), limit(PAGE)));
+            if (mySession !== session) return;
+            snap.docs.forEach(d => msgMap.set(d.id, d));
+            hasOlder = snap.size === PAGE;
+            rebuildMessages();
+            renderMessages();
+            // Keep the reader's position: new content was added above.
+            messagesEl.scrollTop = messagesEl.scrollHeight - previousHeight;
+        } catch (e) {
+            showStatus('Could not load older messages: ' + e.message);
+        } finally {
+            if (mySession === session) loadingOlder = false;
+        }
+    }
+
+    messagesEl.addEventListener('scroll', () => {
+        if (messagesEl.scrollTop < 80) loadOlder();
+    });
 
     async function send() {
         if (sending || !current) return;

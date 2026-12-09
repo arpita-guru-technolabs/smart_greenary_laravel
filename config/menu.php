@@ -359,6 +359,7 @@ return [
             'active' => 'notifications',
             'permission' => 'notification.view',
         ],
+        /* Chat menu hidden for now (admin)
         'chat' => [
             'icon' => 'ti-message-circle',
             'title' => 'labels.chat',
@@ -383,6 +384,7 @@ return [
                 ],
             ],
         ],
+        */
         'roles_permissions' => [
             'icon' => 'ti-users-group',
             'title' => 'labels.roles_permissions',
@@ -694,12 +696,14 @@ return [
             'active' => 'notifications',
             'permission' => 'notification.view'
         ],
+        /* Chat menu hidden for now (seller)
         'chat' => [
             'icon' => 'ti-message-circle',
             'route' => 'seller.chat.index',
             'title' => 'labels.chat',
             'active' => 'chat',
         ],
+        */
         'roles_permissions' => [
             'icon' => 'ti-users-group',
             'title' => 'labels.seller_roles_permissions',
