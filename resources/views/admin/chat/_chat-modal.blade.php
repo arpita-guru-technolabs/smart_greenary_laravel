@@ -1,6 +1,10 @@
 @php
     // $solo = true: full-page chat with one contact (used by the seller panel, which only chats with Admin).
     $solo = $solo ?? false;
+    // $inbox = true: right-hand pane of the admin "Chats" inbox (admin side, list on the left).
+    $inbox = $inbox ?? false;
+    if ($inbox) { $solo = false; }
+    $inline = $solo || $inbox;
     $meAvatar = auth()->user()->profile_image ?? null;
     $meName = auth()->user()->name ?? 'Me';
 @endphp
@@ -120,12 +124,13 @@
     }
 </style>
 
-@unless($solo)
+@unless($inline)
 <div class="chat-backdrop" id="chatBackdrop"></div>
 @endunless
 
-<aside class="chat-panel{{ $solo ? ' inline' : '' }}" id="chatPanel" role="dialog" aria-modal="true" aria-labelledby="chatModalName"
+<aside class="chat-panel{{ $inline ? ' inline' : '' }}" id="chatPanel" role="dialog" aria-modal="true" aria-labelledby="chatModalName"
        data-solo="{{ $solo ? '1' : '0' }}"
+       data-inbox="{{ $inbox ? '1' : '0' }}"
        data-my-role="{{ $solo ? 'seller' : 'admin' }}"
        data-token-url="{{ $solo ? route('seller.chat.token') : route('admin.chat.token') }}"
        data-me-name="{{ $meName }}"
@@ -136,7 +141,7 @@
             <div class="chat-title text-truncate" id="chatModalName">Chat</div>
             <span class="chat-subtitle" id="chatModalType"></span>
         </div>
-        @unless($solo)
+        @unless($inline)
         <button type="button" class="chat-close" id="chatClose" aria-label="Close chat" title="Close">
             <i class="ti ti-x fs-3"></i>
         </button>

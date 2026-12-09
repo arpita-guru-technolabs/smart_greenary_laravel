@@ -2483,5 +2483,6 @@ return [
     'chat' => 'Chat',
     'user_chat' => 'User Chat',
     'seller_chat' => 'Seller Chat',
+    'chats' => 'Chats',
 
 ];

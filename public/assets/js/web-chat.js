@@ -12,6 +12,7 @@ if (panel) init(panel);
 
 function init(panel) {
     const SOLO = panel.dataset.solo === '1';          // seller page: one chat with Admin
+    const INBOX = panel.dataset.inbox === '1';        // admin "Chats" inbox: list on the left
     const MY_ROLE = panel.dataset.myRole;             // 'admin' | 'seller'
     const TOKEN_URL = panel.dataset.tokenUrl;
     const ME = { name: panel.dataset.meName || 'Me', avatar: panel.dataset.meAvatar || null };
@@ -34,6 +35,8 @@ function init(panel) {
     const previewEl = document.getElementById('chatPreview');
     const infoEl = document.getElementById('chatAttachInfo');
     const statusEl = document.getElementById('chatStatus');
+    const inboxItemsEl = document.getElementById('inboxItems');
+    const inboxSearchEl = document.getElementById('inboxSearch');
 
     let fb = null;            // { db, storage, uid, chatId }
     let fbPromise = null;     // single sign-in shared by all actions
@@ -42,6 +45,8 @@ function init(panel) {
     let messages = [];
     let pending = [];         // { file, name, size, isImage, url }
     let sending = false;
+    let chatList = [];        // inbox: all chats, newest first
+    let activeChatId = null;  // inbox: highlighted chat
 
     // ---------- helpers ----------
 
@@ -76,6 +81,11 @@ function init(panel) {
     function formatTime(ts) {
         const d = ts && ts.toDate ? ts.toDate() : new Date();
         return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function fallbackName(chatId, role) {
+        const num = String(chatId || '').split('_')[1] || chatId;
+        return (role === 'seller' ? 'Seller #' : 'User #') + num;
     }
 
     function safeFileName(name) {
@@ -278,7 +288,10 @@ function init(panel) {
                 lastMessageAt: serverTimestamp(),
             };
             // Only admin sets the display name (seller side does not know it).
-            if (MY_ROLE === 'admin') meta.name = current.name;
+            if (MY_ROLE === 'admin') {
+                meta.name = current.name;
+                if (current.avatar) meta.avatar = current.avatar;
+            }
             await setDoc(chatRef, meta, { merge: true });
 
             inputEl.value = '';
@@ -289,6 +302,104 @@ function init(panel) {
             sending = false;
             sendBtn.disabled = false;
         }
+    }
+
+    // ---------- inbox (admin): list of all chats ----------
+
+    function renderList() {
+        const term = (inboxSearchEl.value || '').trim().toLowerCase();
+        const rows = chatList.filter(c => {
+            if (!term) return true;
+            const name = (c.name || fallbackName(c.id, c.role)).toLowerCase();
+            return name.includes(term) || (c.lastMessage || '').toLowerCase().includes(term);
+        });
+
+        inboxItemsEl.innerHTML = '';
+        if (!rows.length) {
+            const empty = document.createElement('div');
+            empty.className = 'inbox-empty';
+            empty.textContent = chatList.length ? 'No chats match your search.' : 'No chats yet.';
+            inboxItemsEl.appendChild(empty);
+            return;
+        }
+
+        rows.forEach(c => {
+            const name = c.name || fallbackName(c.id, c.role);
+            const item = document.createElement('div');
+            item.className = 'inbox-item' + (c.id === activeChatId ? ' active' : '');
+            item.appendChild(avatarNode(c.avatar || null, name));
+
+            const meta = document.createElement('div');
+            meta.className = 'meta';
+
+            const top = document.createElement('div');
+            top.className = 'top';
+            const nm = document.createElement('div');
+            nm.className = 'nm';
+            nm.textContent = name;
+            const tm = document.createElement('div');
+            tm.className = 'tm';
+            tm.textContent = c.lastMessageAt ? formatTime(c.lastMessageAt) : '';
+            top.appendChild(nm);
+            top.appendChild(tm);
+
+            const lm = document.createElement('div');
+            lm.className = 'lm';
+            lm.textContent = c.lastMessage || '';
+
+            const tag = document.createElement('span');
+            tag.className = 'inbox-tag';
+            tag.textContent = c.role === 'seller' ? 'Seller' : 'User';
+            nm.appendChild(tag);
+
+            meta.appendChild(top);
+            meta.appendChild(lm);
+            item.appendChild(meta);
+
+            item.addEventListener('click', () => selectChat(c));
+            inboxItemsEl.appendChild(item);
+        });
+    }
+
+    function subscribeList() {
+        const q = query(collection(fb.db, 'chats'), orderBy('lastMessageAt', 'desc'));
+        onSnapshot(q, snap => {
+            chatList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderList();
+        }, err => showStatus('Chat list error: ' + err.message));
+    }
+
+    function selectChat(c) {
+        activeChatId = c.id;
+        const name = c.name || fallbackName(c.id, c.role);
+        current = {
+            chatId: c.id,
+            name: name,
+            avatar: c.avatar || null,
+            type: c.role === 'seller' ? 'seller' : 'user',
+        };
+        headerAvatarEl.innerHTML = '';
+        headerAvatarEl.appendChild(avatarNode(current.avatar, name, true));
+        nameEl.textContent = name;
+        typeEl.textContent = c.role === 'seller' ? 'Seller' : 'User';
+        inputEl.disabled = false;
+        sendBtn.disabled = false;
+        inputEl.value = '';
+        clearPending();
+        showStatus('');
+        renderList();
+        subscribe(c.id);
+        setTimeout(() => inputEl.focus(), 0);
+    }
+
+    function resetInboxHeader() {
+        headerAvatarEl.innerHTML = '';
+        nameEl.textContent = 'Select a chat';
+        typeEl.textContent = '';
+        inputEl.disabled = true;
+        sendBtn.disabled = true;
+        messages = [];
+        renderMessages();
     }
 
     // ---------- panel open / close ----------
@@ -346,7 +457,13 @@ function init(panel) {
         if (btn) openChat(btn);
     });
 
-    if (!SOLO) {
+    if (INBOX) {
+        resetInboxHeader();
+        inboxSearchEl.addEventListener('input', renderList);
+        ensureFirebase()
+            .then(() => subscribeList())
+            .catch(e => showStatus('Could not connect: ' + e.message));
+    } else if (!SOLO) {
         closeEl.addEventListener('click', closePanel);
         backdropEl.addEventListener('click', closePanel);
         document.addEventListener('keydown', e => {

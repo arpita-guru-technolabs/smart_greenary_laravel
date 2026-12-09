@@ -65,6 +65,14 @@ class ChatController extends Controller
     }
 
     /**
+     * Chats inbox: list of all user/seller conversations with the chat pane on the right.
+     */
+    public function inbox(): View
+    {
+        return view('admin.chats.index');
+    }
+
+    /**
      * List of all app users (customers) for user chat.
      */
     public function users(): View

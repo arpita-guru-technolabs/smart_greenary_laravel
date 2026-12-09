@@ -376,6 +376,11 @@ return [
                     'sub_title' => 'labels.seller_chat',
                     'permission' => 'seller.view',
                 ],
+                'all_chats' => [
+                    'sub_active' => 'all_chats',
+                    'sub_route' => 'admin.chats.index',
+                    'sub_title' => 'labels.chats',
+                ],
             ],
         ],
         'roles_permissions' => [

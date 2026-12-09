@@ -155,6 +155,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/export', [CustomerController::class, 'export'])->name('export');
         });
 
+        // chats inbox (all conversations)
+        Route::get('chats', [ChatController::class, 'inbox'])->name('chats.index');
+
         // chat (user chat & seller chat lists)
         Route::prefix('chat')->name('chat.')->group(function () {
             Route::get('/token', [WebChatController::class, 'adminToken'])->name('token');
