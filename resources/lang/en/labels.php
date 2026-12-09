@@ -2480,4 +2480,8 @@ return [
     'back_to_register' => 'Back to Register',
     'account_not_approved' => 'Your account is not approved by admin yet.',
 
+    'chat' => 'Chat',
+    'user_chat' => 'User Chat',
+    'seller_chat' => 'Seller Chat',
+
 ];

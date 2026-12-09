@@ -14,6 +14,7 @@ use App\Http\Controllers\ProductConditionController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductFaqController;
 use App\Http\Controllers\ProductImageUploadController;
+use App\Http\Controllers\WebChatController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReturnRequestController;
 use App\Http\Controllers\RoleController;
@@ -326,6 +327,12 @@ Route::prefix('seller')->name('seller.')->group(function () {
             Route::get('/history', [SellerEarningController::class, 'history'])->name('history');
             Route::get('/history/datatable', [SellerEarningController::class, 'getSettledCommissions'])->name('history.datatable');
         });
+
+        // Chat (seller chats with Admin only)
+        Route::get('chat', function () {
+            return view('seller.chat.index');
+        })->name('chat.index');
+        Route::get('chat/token', [WebChatController::class, 'sellerToken'])->name('chat.token');
 
         // Notifications Routes
         Route::prefix('notifications')->name('notifications.')->group(function () {

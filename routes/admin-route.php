@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\DeliveryBoyCashCollectionController;
 use App\Http\Controllers\Admin\DeliveryBoyEarningController;
 use App\Http\Controllers\Admin\DeliveryBoyWithdrawalController;
 use App\Http\Controllers\Admin\PromoController;
+use App\Http\Controllers\Admin\ChatController;
+use App\Http\Controllers\WebChatController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\SellerWithdrawalController;
 use App\Http\Controllers\Admin\SettingController;
@@ -151,6 +153,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/', [CustomerController::class, 'index'])->name('index');
             Route::get('/datatable', [CustomerController::class, 'datatable'])->name('datatable');
             Route::get('/export', [CustomerController::class, 'export'])->name('export');
+        });
+
+        // chat (user chat & seller chat lists)
+        Route::prefix('chat')->name('chat.')->group(function () {
+            Route::get('/token', [WebChatController::class, 'adminToken'])->name('token');
+            Route::prefix('users')->name('users.')->group(function () {
+                Route::get('/', [ChatController::class, 'users'])->name('index');
+                Route::get('/datatable', [ChatController::class, 'usersDatatable'])->name('datatable');
+            });
+            Route::prefix('sellers')->name('sellers.')->group(function () {
+                Route::get('/', [ChatController::class, 'sellers'])->name('index');
+                Route::get('/datatable', [ChatController::class, 'sellersDatatable'])->name('datatable');
+            });
         });
 
         Route::get('/users/search', [UserApiController::class, 'search'])->name('users.search');

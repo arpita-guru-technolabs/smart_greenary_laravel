@@ -359,6 +359,25 @@ return [
             'active' => 'notifications',
             'permission' => 'notification.view',
         ],
+        'chat' => [
+            'icon' => 'ti-message-circle',
+            'title' => 'labels.chat',
+            'active' => 'chat',
+            'route' => [
+                'user_chat' => [
+                    'sub_active' => 'user_chat',
+                    'sub_route' => 'admin.chat.users.index',
+                    'sub_title' => 'labels.user_chat',
+                    'permission' => 'customer.view',
+                ],
+                'seller_chat' => [
+                    'sub_active' => 'seller_chat',
+                    'sub_route' => 'admin.chat.sellers.index',
+                    'sub_title' => 'labels.seller_chat',
+                    'permission' => 'seller.view',
+                ],
+            ],
+        ],
         'roles_permissions' => [
             'icon' => 'ti-users-group',
             'title' => 'labels.roles_permissions',
@@ -669,6 +688,12 @@ return [
             'title' => 'labels.seller_notifications',
             'active' => 'notifications',
             'permission' => 'notification.view'
+        ],
+        'chat' => [
+            'icon' => 'ti-message-circle',
+            'route' => 'seller.chat.index',
+            'title' => 'labels.chat',
+            'active' => 'chat',
         ],
         'roles_permissions' => [
             'icon' => 'ti-users-group',
